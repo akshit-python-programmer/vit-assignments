@@ -47,6 +47,10 @@ const state = {
   lastExport: null,
 };
 let uidCounter = 0;
+/* Event bus so feature modules (features/*.js) can react to edits */
+const bus = new EventTarget();
+const emit = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
+const hooks = { beforeExport: [], fileName: null };
 const uid = p => `${p}${++uidCounter}`;
 const visible = new Set();
 
@@ -154,6 +158,8 @@ async function openPdf(file) {
     state.pages.push({ id: uid('p'), src: i - 1, pdfPage: p, vp, w: vp.width, h: vp.height, rot: ((p.rotate % 360) + 360) % 360 });
   }
   buildPagesDOM();
+  emit('doc-opened', { name: state.name });
+  emit('pages-changed', { reason: 'open' });
   toast(`Opened “${file.name}” · ${doc.numPages} page${doc.numPages > 1 ? 's' : ''}`);
 }
 
@@ -163,6 +169,8 @@ function startBlank() {
   state.name = 'assignment';
   state.pages.push(blankPageRecord(A4[0], A4[1]));
   buildPagesDOM();
+  emit('doc-opened', { name: state.name });
+  emit('pages-changed', { reason: 'blank' });
 }
 
 function blankPageRecord(w, hgt) {
@@ -227,6 +235,8 @@ function insertBlankAfter(pg) {
   sizePage(np);
   renumber();
   np.block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  emit('pages-changed', { reason: 'insert' });
+  return np;
 }
 
 function deletePage(pg) {
@@ -240,6 +250,18 @@ function deletePage(pg) {
   state.pages.splice(state.pages.indexOf(pg), 1);
   renumber();
   if (!state.pages.length) { els.empty.hidden = false; els.btnDownload.disabled = true; }
+  emit('pages-changed', { reason: 'delete' });
+}
+
+/** Rebuild every page block and re-mount all items (after reordering, merging, restoring…). */
+function rebuildDOM() {
+  select(null);
+  for (const pg of state.pages) if (pg.el) io.unobserve(pg.el);
+  visible.clear();
+  buildPagesDOM();
+  for (const it of state.items) { it.el = null; if (pageById(it.pageId)) mountItem(it); }
+  state.items = state.items.filter(it => it.el);
+  updateTrayCounts();
 }
 
 function fitScale() {
@@ -507,6 +529,7 @@ function placeImage(rec, pg, cx, cy) {
   mountItem(it);
   select(it);
   updateTrayCounts();
+  emit('items-changed', { reason: 'add' });
   return it;
 }
 
@@ -516,7 +539,7 @@ function addText(pg, x, y, props = {}) {
   mountItem(it);
   clampItem(it, pg); placeItemEl(it);
   select(it);
-  if (!props.text) startEditing(it);
+  if (!props.text) startEditing(it); else emit('items-changed', { reason: 'add' });
   return it;
 }
 
@@ -594,6 +617,7 @@ function removeItem(it) {
   const i = state.items.indexOf(it);
   if (i >= 0) state.items.splice(i, 1);
   updateTrayCounts();
+  emit('items-changed', { reason: 'remove' });
 }
 
 function duplicateItem(it) {
@@ -604,6 +628,7 @@ function duplicateItem(it) {
   mountItem(copy);
   select(copy);
   updateTrayCounts();
+  emit('items-changed', { reason: 'duplicate' });
 }
 
 function startEditing(it) {
@@ -629,6 +654,7 @@ function stopEditing(it) {
   it.text = readText(t);
   if (!it.text.trim()) { removeItem(it); return; }
   measureText(it);
+  emit('items-changed', { reason: 'text' });
 }
 
 function select(it) {
@@ -708,6 +734,7 @@ function startMove(e, it, onClick) {
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', up);
     it.el.classList.remove('dragging');
+    if (moved) emit('items-changed', { reason: 'move' });
     if (!moved && onClick) onClick();
   };
   window.addEventListener('pointermove', move);
@@ -743,6 +770,7 @@ function startResize(e, it, corner) {
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', up);
+    emit('items-changed', { reason: 'resize' });
   };
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
@@ -765,6 +793,7 @@ function styleText(patch) {
   clampItem(it, pageById(it.pageId));
   placeItemEl(it);
   updateSelbar();
+  emit('items-changed', { reason: 'style' });
 }
 
 /* ============================================================
@@ -1161,12 +1190,19 @@ function makeUI() {
   };
 }
 
+function fileName() {
+  let n = '';
+  try { n = hooks.fileName ? hooks.fileName(state) : ''; } catch (err) { console.warn(err); }
+  n = String(n || `${state.name}_final`).replace(/[\\/:*?"<>|]+/g, '_').trim() || 'assignment';
+  return /\.pdf$/i.test(n) ? n : `${n}.pdf`;
+}
+
 function triggerDownload(bytes) {
   const blob = new Blob([bytes], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
   const a = h('a');
   a.href = url;
-  a.download = `${state.name}_final.pdf`;
+  a.download = fileName();
   document.body.append(a);
   a.click();
   a.remove();
@@ -1178,6 +1214,10 @@ async function exportPdf() {
   if (state.editing) state.editing.el.querySelector('.txt').blur();
   const limitMB = parseFloat(els.limit.value);
   if (!(limitMB > 0.2)) { toast('Set a valid size limit first.'); els.limit.focus(); return; }
+  for (const fn of hooks.beforeExport) {
+    try { if ((await fn()) === false) return; } catch (err) { console.warn(err); }
+  }
+  if (state.editing) state.editing.el.querySelector('.txt').blur();
   const cap = Math.floor(limitMB * MB * SAFETY);
   state.busy = true;
   els.btnDownload.disabled = true;
@@ -1209,6 +1249,7 @@ async function exportPdf() {
     els.mAgain.hidden = false;
     els.mClose.textContent = 'Back to editing';
     triggerDownload(res.bytes);
+    emit('exported', { bytes: res.bytes.length, name: fileName() });
   } catch (err) {
     console.error(err);
     els.mBarWrap.className = 'bar fail';
@@ -1276,6 +1317,7 @@ $('#iFit').addEventListener('click', () => {
   Object.assign(it, { w, h: hgt, x: (pg.w - w) / 2 });
   clampItem(it, pg);
   placeItemEl(it);
+  emit('items-changed', { reason: 'fit' });
 });
 $('#sDup').addEventListener('click', () => state.selected && duplicateItem(state.selected));
 $('#sDel').addEventListener('click', () => state.selected && removeItem(state.selected));
@@ -1304,6 +1346,7 @@ document.addEventListener('keydown', e => {
     it.x += mv[0]; it.y += mv[1];
     clampItem(it, pageById(it.pageId));
     placeItemEl(it);
+    emit('items-changed', { reason: 'nudge', coalesce: true });
   }
 });
 
@@ -1339,3 +1382,16 @@ window.addEventListener('beforeunload', e => { if (hasWork()) { e.preventDefault
 
 // expose a tiny hook for automated tests
 window.__ape = { state, openPdf, addImageFiles, placeImage, addText, compressToFit, exportPdf, startBlank, vecParams, select };
+
+// Extension API used by toolkit.js and features/*.js (loaded after this module)
+window.__vit = {
+  state, els, bus, emit, hooks, A4, FONTS, LINE, PDFJS_OPTS, pdfjsLib,
+  on: (name, fn) => bus.addEventListener(name, e => fn(e.detail || {})),
+  $, h, clamp, toast, uid, tick, fmtMB, isPdfFile, isImageFile, isField, canvasOf, toBlob,
+  pageById, focusPoint, openPdf, startBlank, blankPageRecord, insertBlankAfter, deletePage,
+  buildPagesDOM, rebuildDOM, renumber, applyScale, setZoom, fitScale, renderPage,
+  addImageFiles, placeImage, addText, mountItem, placeItemEl, clampItem, measureText,
+  removeItem, duplicateItem, select, updateSelbar, styleText, setTextMode, updateTrayCounts,
+  exportPdf, triggerDownload, fileName, compressToFit,
+};
+window.dispatchEvent(new Event('vit-ready'));
