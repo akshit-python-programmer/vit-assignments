@@ -393,3 +393,7 @@ body.drawer-open .layout { margin-right: 340px; }
 .fld small { font-weight: 400; }
 @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1360px) { .site-link { display: none; } }
+
+/* ---------- profile ---------- */
+.greet { margin: 0; font-size: 13px; font-weight: 600; color: var(--accent); }
+.linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
