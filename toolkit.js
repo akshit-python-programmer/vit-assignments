@@ -264,14 +264,26 @@ api.placeText = (pg, text, { x = 0, y = 0, align = 'left', margin = 0, tag, ...s
 api.removeTagged = tag => {
   const its = api.state.items.filter(i => i.tag === tag);
   its.forEach(i => api.removeItem(i));
+  api.cleanupGenerated();
   return its.length;
 };
 
 /** Turn a canvas into a tray image record (keeps transparency). */
-api.canvasToImage = async (canvas, name = 'image.png') => {
+api.canvasToImage = async (canvas, name = 'image.png', { hidden = true } = {}) => {
   const blob = await api.toBlob(canvas, 'image/png');
   const [rec] = await api.addImageFiles([new File([blob], name, { type: 'image/png' })]);
+  if (rec && hidden) { rec.generated = true; rec.thumb.hidden = true; }
   return rec;
+};
+
+/** Drop generated images (borders, watermarks…) that are no longer placed anywhere. */
+api.cleanupGenerated = () => {
+  for (const rec of [...api.state.images.values()]) {
+    if (!rec.generated || api.state.items.some(i => i.imgId === rec.id)) continue;
+    api.state.images.delete(rec.id);
+    rec.thumb.remove();
+    URL.revokeObjectURL(rec.url);
+  }
 };
 
 api.registerTool({
