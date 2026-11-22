@@ -45,7 +45,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .btn {
   appearance: none;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--btn-bg, #fff);
   color: var(--ink);
   border-radius: var(--radius);
   padding: 7px 12px;
@@ -129,7 +129,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .tray-tip { margin: 0; padding: 10px 12px 14px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
 kbd {
   font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 4px; background: #fff;
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 4px; background: var(--panel);
 }
 
 /* ---------- viewer ---------- */
@@ -147,7 +147,7 @@ kbd {
   border: 1px solid transparent; background: transparent; color: var(--muted);
   font: inherit; font-weight: 560; padding: 3px 8px; border-radius: 6px; cursor: pointer;
 }
-.pb-btn:hover { background: #fff; border-color: var(--line); color: var(--ink); }
+.pb-btn:hover { background: var(--panel); border-color: var(--line); color: var(--ink); }
 .pb-btn.danger:hover { color: var(--danger); }
 
 .page {
@@ -257,7 +257,7 @@ body.text-mode .layer { cursor: text; }
 }
 .modal[hidden] { display: none; }
 .card {
-  width: min(460px, 100%); background: #fff; border-radius: 16px; padding: 22px 22px 18px;
+  width: min(460px, 100%); background: var(--panel); color: var(--ink); border-radius: 16px; padding: 22px 22px 18px;
   box-shadow: 0 24px 60px rgba(16,24,40,.3);
 }
 .card h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
@@ -404,3 +404,29 @@ body.drawer-open .layout { margin-right: 340px; }
   padding: 4px 10px; font: 600 12px/1.4 ui-monospace, monospace; cursor: pointer;
 }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- dark theme (pages stay white, like paper) ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1219;
+  --panel: #171b24;
+  --ink: #e7eaf0;
+  --muted: #98a2b3;
+  --line: #2a3140;
+  --soft: #1f2430;
+  --accent: #6d8bff;
+  --accent-soft: #1f2a4d;
+  --danger: #ff6b5e;
+  --sel: #6d8bff;
+  --btn-bg: #1c212c;
+}
+:root[data-theme="dark"] #viewer { background: radial-gradient(1200px 600px at 50% -200px, #1a1f2b 0%, var(--bg) 70%); }
+:root[data-theme="dark"] .brand span { background: linear-gradient(90deg, #8aa2ff, #c4a1ff); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme="dark"] .btn.primary { background: linear-gradient(180deg, #4a72ff, #2f5af5); border-color: #3a62f5; }
+:root[data-theme="dark"] .dropzone { border-color: #3a4356; }
+:root[data-theme="dark"] .tray-add { border-color: #3a4356; }
+:root[data-theme="dark"] .page { box-shadow: 0 0 0 1px #2a3140, 0 8px 24px rgba(0,0,0,.45); }
+:root[data-theme="dark"] .selbar, :root[data-theme="dark"] .toast { background: #2a3142; }
+:root[data-theme="dark"] .modal { background: rgba(0,0,0,.6); }
+:root[data-theme="dark"] .item.text .txt { caret-color: #111; }
+.theme-btn svg { width: 18px; height: 18px; }
