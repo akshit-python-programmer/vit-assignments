@@ -430,3 +430,4 @@ body.drawer-open .layout { margin-right: 340px; }
 :root[data-theme="dark"] .modal { background: rgba(0,0,0,.6); }
 :root[data-theme="dark"] .item.text .txt { caret-color: #111; }
 .theme-btn svg { width: 18px; height: 18px; }
+.pb-btn:disabled { opacity: .35; cursor: default; background: transparent; border-color: transparent; }

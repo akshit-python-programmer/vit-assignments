@@ -212,9 +212,9 @@ function createPageBlock(pg) {
   block.append(bar, page);
   Object.assign(pg, { block, el: page, canvas, layer, renderedScale: null, bar });
   bar.addEventListener('click', e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button[data-act]');
     if (!b) return;
-    if (b.dataset.act === 'blank') insertBlankAfter(pg); else deletePage(pg);
+    if (b.dataset.act === 'blank') insertBlankAfter(pg); else if (b.dataset.act === 'delete') deletePage(pg);
   });
   setupPageEvents(pg);
   io.observe(page);
