@@ -431,3 +431,27 @@ body.drawer-open .layout { margin-right: 340px; }
 :root[data-theme="dark"] .item.text .txt { caret-color: #111; }
 .theme-btn svg { width: 18px; height: 18px; }
 .pb-btn:disabled { opacity: .35; cursor: default; background: transparent; border-color: transparent; }
+
+/* ---------- page navigator ---------- */
+.pagenav {
+  position: fixed; right: 18px; bottom: 18px; z-index: 15;
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(16,24,40,.12); font-weight: 600; color: var(--muted);
+}
+body.drawer-open .pagenav { right: 358px; }
+.pagenav input {
+  width: 46px; text-align: center; font: inherit; color: var(--ink); background: var(--soft);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 2px; -moz-appearance: textfield;
+}
+.pagenav input::-webkit-inner-spin-button, .pagenav input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.pn-total { padding: 0 6px 0 4px; font-variant-numeric: tabular-nums; }
+.pn-btn {
+  width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.pn-btn:hover { background: var(--soft); }
+.pn-btn svg { width: 16px; height: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 900px) { body.drawer-open .pagenav { right: 18px; } }
+@media (max-width: 760px) { .pagenav { bottom: 96px; right: 10px; } }
