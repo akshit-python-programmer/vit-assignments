@@ -455,3 +455,13 @@ body.drawer-open .pagenav { right: 358px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) { body.drawer-open .pagenav { right: 18px; } }
 @media (max-width: 760px) { .pagenav { bottom: 96px; right: 10px; } }
+
+/* ---------- signature pad ---------- */
+.sigpad canvas {
+  width: 100%; aspect-ratio: 3 / 1; display: block; touch-action: none; cursor: crosshair;
+  background: #fff; border: 1px dashed var(--line); border-radius: 12px;
+  background-image: linear-gradient(transparent calc(75% - 1px), #d0d5dd calc(75% - 1px), #d0d5dd 75%, transparent 75%);
+}
+.sig-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sig-tools label { display: inline-flex; align-items: center; gap: 6px; }
+.sig-tools select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
