@@ -465,3 +465,4 @@ body.drawer-open .pagenav { right: 358px; }
 .sig-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .sig-tools label { display: inline-flex; align-items: center; gap: 6px; }
 .sig-tools select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.item.locked { pointer-events: none; }

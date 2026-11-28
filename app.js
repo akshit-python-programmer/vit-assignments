@@ -547,7 +547,7 @@ const GRIP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M
 
 function mountItem(it) {
   const pg = pageById(it.pageId);
-  const d = h('div', `item ${it.type}`);
+  const d = h('div', `item ${it.type}${it.locked ? ' locked' : ''}`);
   it.el = d;
   if (it.type === 'image') {
     const im = h('img'); im.src = state.images.get(it.imgId).url; im.draggable = false; im.alt = '';

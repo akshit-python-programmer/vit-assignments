@@ -75,7 +75,8 @@ async function buildCover(v, prof) {
   if (v.border) {
     const rec = await api.canvasToImage(borderCanvas(pg.w, pg.h), 'cover-border.png');
     const im = api.placeImage(rec, pg, pg.w / 2, pg.h / 2);
-    Object.assign(im, { x: 0, y: 0, w: pg.w, h: pg.h, tag: 'cover' });
+    Object.assign(im, { x: 0, y: 0, w: pg.w, h: pg.h, tag: 'cover', locked: true });
+    im.el.classList.add('locked');
     api.placeItemEl(im);
   }
   const font = v.font || 'times';
