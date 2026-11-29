@@ -18,9 +18,10 @@ const FIT_LOW = 0.955;         // happy once we land within ~4.5% under the cap
 const LINE = 1.2;              // line-height used both on screen and in the PDF
 const A4 = [595.28, 841.89];
 const FONTS = {
-  helv:    { css: 'Arial, Helvetica, Arimo, "Liberation Sans", sans-serif', std: ['Helvetica', 'HelveticaBold'] },
-  times:   { css: '"Times New Roman", Times, Tinos, "Liberation Serif", serif', std: ['TimesRoman', 'TimesRomanBold'] },
-  courier: { css: '"Courier New", Courier, Cousine, "Liberation Mono", monospace', std: ['Courier', 'CourierBold'] },
+  // std: [regular, bold, italic, bold italic]
+  helv:    { css: 'Arial, Helvetica, Arimo, "Liberation Sans", sans-serif', std: ['Helvetica', 'HelveticaBold', 'HelveticaOblique', 'HelveticaBoldOblique'] },
+  times:   { css: '"Times New Roman", Times, Tinos, "Liberation Serif", serif', std: ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'] },
+  courier: { css: '"Courier New", Courier, Cousine, "Liberation Mono", monospace', std: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'] },
 };
 const PLAINTEXT_ONLY = (() => {
   try { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; }
@@ -42,7 +43,7 @@ const state = {
   selected: null,
   editing: null,
   textMode: false,
-  lastText: { size: 12, color: '#000000', font: 'helv', bold: false },
+  lastText: { size: 12, color: '#000000', font: 'helv', bold: false, italic: false, underline: false },
   busy: false,
   lastExport: null,
 };
@@ -114,6 +115,7 @@ const els = {
   btnText: $('#btnText'), btnDownload: $('#btnDownload'), limit: $('#limit'),
   zoomFit: $('#zoomFit'),
   selbar: $('#selbar'), fFont: $('#fFont'), fSize: $('#fSize'), fBold: $('#fBold'), fColor: $('#fColor'),
+  fItalic: $('#fItalic'), fUnderline: $('#fUnderline'),
   modal: $('#modal'), mTitle: $('#mTitle'), mBarWrap: $('#mBarWrap'), mStatus: $('#mStatus'), mLog: $('#mLog'),
   mClose: $('#mClose'), mAgain: $('#mAgain'),
 };
@@ -564,6 +566,7 @@ function mountItem(it) {
     t.addEventListener('keydown', e => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); t.blur(); }
+      if (formatShortcut(e, it)) e.preventDefault();
     });
     t.addEventListener('paste', e => {
       e.stopPropagation();
@@ -595,6 +598,8 @@ function placeItemEl(it) {
     t.style.fontSize = `${it.size * s}px`;
     t.style.fontFamily = FONTS[it.font].css;
     t.style.fontWeight = it.bold ? '700' : '400';
+    t.style.fontStyle = it.italic ? 'italic' : 'normal';
+    t.style.textDecoration = it.underline ? 'underline' : 'none';
     t.style.color = it.color;
     measureText(it);
   }
@@ -674,6 +679,8 @@ function updateSelbar() {
     els.fFont.value = it.font;
     els.fSize.value = Math.round(it.size * 10) / 10;
     els.fBold.setAttribute('aria-pressed', String(!!it.bold));
+    els.fItalic.setAttribute('aria-pressed', String(!!it.italic));
+    els.fUnderline.setAttribute('aria-pressed', String(!!it.underline));
     els.fColor.value = it.color;
   }
 }
@@ -784,6 +791,17 @@ function setTextMode(on) {
   if (on) toast('Click anywhere on a page to place text');
 }
 
+/** Ctrl+B / Ctrl+I / Ctrl+U on a text box. Returns true if handled. */
+function formatShortcut(e, it) {
+  if (!(e.ctrlKey || e.metaKey) || !it || it.type !== 'text') return false;
+  const k = e.key.toLowerCase();
+  const prop = { b: 'bold', i: 'italic', u: 'underline' }[k];
+  if (!prop) return false;
+  if (state.selected !== it) select(it);
+  styleText({ [prop]: !it[prop] });
+  return true;
+}
+
 function styleText(patch) {
   const it = state.selected;
   if (!it || it.type !== 'text') return;
@@ -849,11 +867,15 @@ function hexToRgb(hex) {
 
 /** Text with characters the built-in PDF fonts can't encode (₹, θ, ≤, Hindi, emoji…) is drawn as a crisp image. */
 function drawTextOnCanvas(ctx, it, k, ox = 0, oy = 0) {
-  ctx.font = `${it.bold ? 700 : 400} ${it.size * k}px ${FONTS[it.font].css}`;
+  ctx.font = `${it.italic ? 'italic ' : ''}${it.bold ? 700 : 400} ${it.size * k}px ${FONTS[it.font].css}`;
   ctx.fillStyle = it.color;
   ctx.textBaseline = 'alphabetic';
   const base = baselineRatio(it.font, it.bold) * it.size;
-  textLines(it).forEach((line, i) => ctx.fillText(line, ox + it.x * k, oy + (it.y + base + i * LINE * it.size) * k));
+  textLines(it).forEach((line, i) => {
+    const x = ox + it.x * k, y = oy + (it.y + base + i * LINE * it.size) * k;
+    ctx.fillText(line, x, y);
+    if (it.underline && line.trim()) ctx.fillRect(x, y + it.size * 0.1 * k, ctx.measureText(line).width, Math.max(1, it.size * 0.06 * k));
+  });
 }
 
 async function textToPng(it) {
@@ -889,7 +911,7 @@ function pageTransform(pg, flattened) {
 }
 
 async function drawVectorText(doc, pdfPage, pg, it, fonts, flattened) {
-  const name = FONTS[it.font].std[it.bold ? 1 : 0];
+  const name = FONTS[it.font].std[(it.bold ? 1 : 0) + (it.italic ? 2 : 0)];
   if (!fonts.has(name)) fonts.set(name, await doc.embedFont(StandardFonts[name]));
   const font = fonts.get(name);
   const { T, R } = pageTransform(pg, flattened);
@@ -897,8 +919,14 @@ async function drawVectorText(doc, pdfPage, pg, it, fonts, flattened) {
   const color = hexToRgb(it.color);
   textLines(it).forEach((line, i) => {
     if (!line.trim()) return;
-    const [x, y] = T(it.x, it.y + base + i * LINE * it.size);
+    const by = it.y + base + i * LINE * it.size;
+    const [x, y] = T(it.x, by);
     pdfPage.drawText(line, { x, y, size: it.size, font, color, rotate: degrees(R) });
+    if (it.underline) {
+      const uy = by + it.size * 0.1 + it.size * 0.03;
+      const [x1, y1] = T(it.x, uy), [x2, y2] = T(it.x + font.widthOfTextAtSize(line, it.size), uy);
+      pdfPage.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: it.size * 0.06, color });
+    }
   });
 }
 
@@ -1305,6 +1333,8 @@ els.fSize.addEventListener('change', () => { const v = parseFloat(els.fSize.valu
 $('#fSmaller').addEventListener('click', () => state.selected && styleText({ size: Math.max(4, Math.round(state.selected.size - 1)) }));
 $('#fBigger').addEventListener('click', () => state.selected && styleText({ size: Math.min(300, Math.round(state.selected.size + 1)) }));
 els.fBold.addEventListener('click', () => state.selected && styleText({ bold: !state.selected.bold }));
+els.fItalic.addEventListener('click', () => state.selected && styleText({ italic: !state.selected.italic }));
+els.fUnderline.addEventListener('click', () => state.selected && styleText({ underline: !state.selected.underline }));
 els.fColor.addEventListener('input', () => styleText({ color: els.fColor.value }));
 $('#iFit').addEventListener('click', () => {
   const it = state.selected;
@@ -1338,6 +1368,7 @@ document.addEventListener('keydown', e => {
   if (!it) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeItem(it); return; }
   if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); duplicateItem(it); return; }
+  if (formatShortcut(e, it)) { e.preventDefault(); return; }
   if (e.key === 'Enter' && it.type === 'text') { e.preventDefault(); startEditing(it); return; }
   const step = e.shiftKey ? 10 : 1;
   const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
