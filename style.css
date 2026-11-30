@@ -466,3 +466,11 @@ body.drawer-open .pagenav { right: 358px; }
 .sig-tools label { display: inline-flex; align-items: center; gap: 6px; }
 .sig-tools select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 .item.locked { pointer-events: none; }
+
+/* ---------- quick insert ---------- */
+.snips h4 { margin: 12px 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.chip.snip { font-family: system-ui, sans-serif; font-size: 13px; position: relative; }
+.snip-x { margin-left: 6px; color: var(--muted); font-weight: 700; }
+.snip-x:hover { color: var(--danger); }
+.snip-add { display: flex; gap: 8px; margin-top: 14px; }
+.snip-add input { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
