@@ -496,3 +496,12 @@ body.drawer-open .pagenav { right: 358px; }
 }
 .dl-strip.soon { border-color: #fdb022; background: #fffaeb; color: #93370d; }
 .dl-strip.late { border-color: #fda29b; background: #fef3f2; color: #b42318; }
+
+/* ---------- checklist ---------- */
+.chk-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.chk-list li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; background: var(--soft); }
+.chk-ic { width: 22px; height: 22px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff; }
+.chk-list .ok .chk-ic { background: #12b76a; }
+.chk-list .soft .chk-ic { background: #98a2b3; }
+.chk-list .bad .chk-ic { background: #f79009; }
+.chk-l { flex: 1; }
