@@ -505,3 +505,15 @@ body.drawer-open .pagenav { right: 358px; }
 .chk-list .soft .chk-ic { background: #98a2b3; }
 .chk-list .bad .chk-ic { background: #f79009; }
 .chk-l { flex: 1; }
+
+/* ---------- shortcuts ---------- */
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+.keys h4 { margin: 8px 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.keys dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; font-size: 13px; }
+.keys dt { white-space: nowrap; color: var(--muted); }
+.keys dd { margin: 0; }
+@media (max-width: 600px) { .keys { grid-template-columns: 1fr; } }
+@media (max-width: 1440px) and (min-width: 761px) {
+  .tools .btn:not(#btnOpen) span { display: none; }
+  .tools .btn:not(#btnOpen):not(.zoom-label) { padding: 7px 9px; }
+}
