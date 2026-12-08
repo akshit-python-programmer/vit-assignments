@@ -517,3 +517,21 @@ body.drawer-open .pagenav { right: 358px; }
   .tools .btn:not(#btnOpen) span { display: none; }
   .tools .btn:not(#btnOpen):not(.zoom-label) { padding: 7px 9px; }
 }
+
+/* ---------- autosave ---------- */
+.save-pill { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; padding: 0 4px; }
+.save-pill[data-s="saved"]::before { content: "● "; color: #12b76a; }
+.save-pill[data-s="pending"]::before { content: "● "; color: #f79009; }
+.save-pill[data-s="failed"] { color: var(--danger); }
+@media (max-width: 1100px) { .save-pill { display: none; } }
+.restore {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); margin-bottom: 6px;
+}
+.restore > div { flex: 1; display: flex; flex-direction: column; }
+.restore small { color: var(--muted); }
+
+/* selection bar: keep compact, and clear of the toolkit drawer */
+.selbar select { max-width: 120px; }
+body.drawer-open .selbar { left: calc(50% - 170px); max-width: calc(100vw - 380px); }
+@media (max-width: 900px) { body.drawer-open .selbar { left: 50%; max-width: calc(100vw - 24px); } }
