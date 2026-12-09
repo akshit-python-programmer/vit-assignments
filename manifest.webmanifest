@@ -1,0 +1,23 @@
+{
+  "name": "Assignment PDF Editor for VIT",
+  "short_name": "VIT Assignments",
+  "description": "Finish DAs and lab records: cover page, name stamp, images and text on any PDF, compressed under the VTOP 4 MB limit. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8ebf0",
+  "theme_color": "#2b59ff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "application/pdf": [".pdf"] } }
+  ],
+  "shortcuts": [
+    { "name": "Deadlines", "url": "./?tool=deadlines" },
+    { "name": "New blank document", "url": "./?blank=1" }
+  ]
+}

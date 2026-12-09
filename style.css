@@ -535,3 +535,4 @@ body.drawer-open .pagenav { right: 358px; }
 .selbar select { max-width: 120px; }
 body.drawer-open .selbar { left: calc(50% - 170px); max-width: calc(100vw - 380px); }
 @media (max-width: 900px) { body.drawer-open .selbar { left: 50%; max-width: calc(100vw - 24px); } }
+.tool.highlight .tool-ic { background: #d1fadf; }
