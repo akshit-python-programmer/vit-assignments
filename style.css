@@ -536,3 +536,16 @@ body.drawer-open .pagenav { right: 358px; }
 body.drawer-open .selbar { left: calc(50% - 170px); max-width: calc(100vw - 380px); }
 @media (max-width: 900px) { body.drawer-open .selbar { left: 50%; max-width: calc(100vw - 24px); } }
 .tool.highlight .tool-ic { background: #d1fadf; }
+
+/* ---------- GPA ---------- */
+.gpa-t { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.gpa-t th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 4px 4px; }
+.gpa-t td { padding: 3px 4px; }
+.gpa-t input, .gpa-t select { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.gpa-t td:nth-child(2) { width: 90px; } .gpa-t td:nth-child(3) { width: 80px; } .gpa-t td:nth-child(4) { width: 36px; }
+.gpa-prev { margin-top: 14px; }
+.gpa-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; }
+.gpa-out > div { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
+.gpa-out b { font-size: 26px; letter-spacing: -0.02em; color: var(--accent); }
+.gpa-out small { color: var(--muted); font-size: 12px; }
+.gpa-note { font-size: 12px; margin-top: 10px !important; }
