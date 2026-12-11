@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, cache fonts and PDF.js data on first use */
-const VERSION = 'vitass-v2';
+const VERSION = 'vitass-v3';
 const SHELL = [
   './',
   'index.html',
@@ -33,6 +33,7 @@ const SHELL = [
   'features/stamp.js',
   'features/theme.js',
   'features/watermark.js',
+  'features/attendance.js',
   'features/gpa.js',
   'features/pwa.js',
 ];

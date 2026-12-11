@@ -549,3 +549,20 @@ body.drawer-open .selbar { left: calc(50% - 170px); max-width: calc(100vw - 380p
 .gpa-out b { font-size: 26px; letter-spacing: -0.02em; color: var(--accent); }
 .gpa-out small { color: var(--muted); font-size: 12px; }
 .gpa-note { font-size: 12px; margin-top: 10px !important; }
+
+/* ---------- attendance ---------- */
+.att-req { max-width: 140px; margin-bottom: 10px; }
+.att-list { display: grid; gap: 6px; margin-bottom: 8px; }
+.att-row { display: grid; grid-template-columns: 1fr auto 1.3fr auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; border-left: 4px solid #12b76a; }
+.att-row.edge { border-left-color: #f79009; }
+.att-row.bad { border-left-color: var(--danger); }
+.att-row input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); min-width: 0; }
+.att-row label { display: flex; align-items: center; gap: 4px; }
+.att-row label input { width: 64px; }
+.att-res { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 2px 8px; align-items: center; }
+.att-bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.att-bar i { display: block; height: 100%; background: #12b76a; }
+.att-row.edge .att-bar i { background: #f79009; }
+.att-row.bad .att-bar i { background: var(--danger); }
+.att-res small { color: var(--muted); }
+@media (max-width: 560px) { .att-row { grid-template-columns: 1fr auto; } .att-res { grid-column: 1 / -1; } }
